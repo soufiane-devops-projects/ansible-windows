@@ -1,0 +1,11 @@
+---
+# defaults file for roles/deploy
+deploy_websites:
+  - name: ana.ca-lf.gca
+    port: 443
+    new_port: 8443
+    hostname: ana.ca-lf.gca
+  - name: AnA_Maintenance
+    port: 443
+    new_port: 4431
+    hostname: ana-pprod.fr

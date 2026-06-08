@@ -1,0 +1,4 @@
+---
+# defaults file for roles/deploy_dotnet
+deploy_dotnet_app_path: C:\mypath\to\app.zip
+deploy_dotnet_temp_destination: C:\to\temp\app.zip

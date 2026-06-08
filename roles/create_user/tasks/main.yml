@@ -1,0 +1,27 @@
+---
+# tasks file for roles/create_user
+- name: Create local user for tasks
+  ansible.windows.win_user:
+    name: "{{ user_app }}"
+    password: "{{ user_pass }}"
+    state: present
+    groups:
+      - Users
+- name: Add user to Administrators (if needed)
+  ansible.windows.win_group_membership:
+    name: Administrators
+    members:
+      - "{{ user_app }}"
+    state: present
+- name: Run command as another user
+  ansible.windows.win_shell: whoami
+  become: true
+  become_method: ansible.builtin.runas
+  become_user: "{{ user_app }}"
+  register: create_user_whoami
+  vars:
+    ansible_become_password: "{{ user_pass }}"
+
+- name: Display whoami
+  ansible.builtin.debug:
+    msg: "{{ create_user_whoami }}"

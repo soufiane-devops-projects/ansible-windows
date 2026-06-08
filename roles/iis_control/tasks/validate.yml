@@ -1,0 +1,39 @@
+---
+# Validation IIS service
+- name: Define expected state
+  ansible.builtin.set_fact:
+    iis_control_expected_state: >-
+      {{
+        'started'
+        if iis_control_state == 'restarted'
+        else iis_control_state
+      }}
+
+- name: Get IIS service status
+  ansible.windows.win_service_info:
+    name: "{{ iis_control_service_name }}"
+  register: iis_control_service_info
+
+- name: Assert IIS state
+  ansible.builtin.assert:
+    that:
+      - iis_control_service_info.services[0].state == iis_control_expected_state
+    success_msg: "IIS is {{ iis_control_expected_state }}"
+
+# Validation App pools
+- name: Get app pool info
+  microsoft.iis.web_app_pool_info:
+    name: "{{ item }}"
+  loop: "{{ iis_control_app_pools }}"
+  register: iis_control_app_pool_info
+  when: iis_control_app_pools | length > 0
+
+- name: Assert app pools state
+  ansible.builtin.assert:
+    that:
+      - item.app_pools[0].attributes.state | lower == iis_control_expected_state
+    success_msg: "{{ item.app_pools[0].name }} is {{ iis_control_expected_state }}"
+  loop: "{{ iis_control_app_pool_info.results }}"
+  loop_control:
+    label: "{{ item.app_pools[0].name }}"
+  when: iis_control_app_pools | length > 0

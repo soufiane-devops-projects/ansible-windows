@@ -1,0 +1,6 @@
+---
+- name: Control IIS service
+  ansible.windows.win_service:
+    name: "{{ iis_control_service_name }}"
+    state: "{{ iis_control_state }}"
+  register: iis_control_service_result

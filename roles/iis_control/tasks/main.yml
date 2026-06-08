@@ -1,0 +1,10 @@
+---
+# tasks file for roles/iis_control
+- name: Manage IIS service
+  ansible.builtin.import_tasks: service.yml
+
+- name: Manage application pools
+  ansible.builtin.import_tasks: app_pools.yml
+
+- name: Validate IIS state
+  ansible.builtin.import_tasks: validate.yml

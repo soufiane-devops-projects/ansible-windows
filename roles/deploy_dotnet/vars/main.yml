@@ -1,0 +1,12 @@
+---
+# vars file for roles/deploy_dotnet
+deploy_dotnet_app_path: C:\inetpub\myapp
+deploy_dotnet_temp_destination: C:\temp\app.zip
+deploy_dotnet_zip_name: app.zip
+deploy_dotnet_app_pool_name : MyDotnetPool
+deploy_dotnet_website_name : MyDotnetSite
+directories:
+  - C:\deploy
+  - "{{ deploy_dotnet_app_path}}"
+  - C:\temp
+deploy_dotnet_app_port: 80

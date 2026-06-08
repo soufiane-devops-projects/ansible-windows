@@ -1,0 +1,20 @@
+---
+- name: Check IIS service
+  ansible.windows.win_service:
+    name: W3SVC
+  register: _iis_service_check
+- name: Display IIS service
+  ansible.builtin.debug:
+    var: _iis_service_check
+- name: Install IIS via DISM
+  ansible.windows.win_shell:
+    cmd: dism /online /enable-feature /featurename:IIS-WebServerRole /all
+  register: _install_iis_result
+  when: not _iis_service_check.exists
+  failed_when: _install_iis_result.rc != 0
+- name: Enable IIS management console
+  ansible.windows.win_shell:
+    cmd: dism /online /enable-feature /featurename:IIS-ManagementConsole /all
+  register: _install_console_manage_result
+  changed_when: false
+  failed_when: _install_console_manage_result.rc != 0

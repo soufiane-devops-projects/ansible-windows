@@ -1,0 +1,73 @@
+---
+# # tasks file for roles/deploy
+# - name: Create a website in IIS
+#   microsoft.iis.website:
+#     name: ana.ca-lf.gca
+#     # site_id: 2
+#     state: started
+#     physical_path: C:\inetpub
+#     application_pool: DefaultAppPool
+#     bindings:
+#       add:
+#         - ip: 10.0.2.15
+#           port: 80
+#           hostname: ana.ca-lf.gca
+#         - ip: 10.0.2.15
+#           port: 443
+#           hostname: ana.ca-lf.gca
+# - name: Retrieve IpV4 address
+#   ansible.builtin.set_fact:
+#     deploy_machine_ip: "{{ ansible_interfaces[0]['ipv4']['address'] }}"
+# - name: Modify website binding
+#   microsoft.iis.website:
+#     name: "{{ item.name }}"
+#     bindings:
+#       remove:
+#         - ip: "{{ deploy_machine_ip }}"
+#           port: "{{ item.port }}"
+#           hostname: "{{ item.hostname }}"
+#       add:
+#         - ip: "{{ deploy_machine_ip }}"
+#           port: "{{ item.new_port }}"
+#           hostname: "{{ item.hostname }}"
+#   loop: "{{ deploy_websites }}"
+
+
+# To be continued *************
+# - name: Launch-Automaton
+#   ansible.windows.win_powershell:
+#     script: |
+#       . ..\Environment.ps1
+#       Launch-Automaton -jobIdentifier "RefreshExpr"
+#     chdir: D:\Applis\UserCubeAnA\Runtime
+# - name: Execute deployment script
+#   ansible.windows.win_powershell:
+#     script: |
+#       $ErrorActionPreference = 'Stop'
+#       . .\Environment.ps1
+#       & .\deploy.ps1
+#       exit $LASTEXITCODE
+#     chdir: C:\Applis\UserCubeAnA
+#   register: deploy_result
+#   # failed_when:
+#   #   - deploy_result.rc != 0
+# - name: Display result
+#   ansible.builtin.debug:
+#     msg: "{{ deploy_result }}"
+
+- name: Execute deployment script
+  ansible.windows.win_shell:
+    cmd: |
+      $ErrorActionPreference = 'Stop'
+      . .\Environment.ps1
+      & .\deploy.ps1
+      exit $LASTEXITCODE
+    chdir: C:\Applis\UserCubeAnA
+    executable: powershell.exe
+  register: deploy_result
+  failed_when:
+    - deploy_result.rc != 0
+  changed_when: deploy_result.rc != 0 # à adapter contrôle métier checksum par exemple
+- name: Display result
+  ansible.builtin.debug:
+    msg: "{{ deploy_result }}"

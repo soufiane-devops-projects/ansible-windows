@@ -1,0 +1,31 @@
+---
+# defaults file for roles/modify_files
+
+modify_files_base_directory: C:\Applis\UserCubeANA
+modify_files_to_modify:
+  - path: "{{ modify_files_base_directory }}\\Runtime\\appsettings.json"
+    replacements:
+      - search: '^\s*"Enabled"\s*:.*$'
+        replace: '"Enabled": true'
+        backrefs: false
+
+      - search: '^\s*"RequireHttpsMetadata"\s*:.*$'
+        replace: '"RequireHttpsMetadata": true'
+        backrefs: false
+
+      - search: '^\s*"AllowLocalLogin"\s*:.*$'
+        replace: '"AllowLocalLogin": false'
+        backrefs: false
+
+      - search: '^(.*"ApplicationUri"\s*:\s*")http(://.*)$'
+        replace: '$1https$2'
+        backrefs: true
+  - path: "{{ modify_files_base_directory }}\\Runtime\\Configuration.json"
+    replacements:
+      - search: '^(.*"ApiServer"\s*:\s*")http(://.*)$'
+        replace: '$1https$2'
+        backrefs: true
+
+      - search: '^\s*"port"\s*:.*$'
+        replace: '"port": "443"'
+        backrefs: false

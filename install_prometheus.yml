@@ -1,0 +1,24 @@
+---
+- name: Installer Windows Exporter
+  hosts: windows
+  gather_facts: false
+  tasks:
+    # - name: Show all facts
+    #   ansible.builtin.debug:
+    #     msg: "{{ ansible_os_family }}"
+    - name: Filter and return only selected facts
+      ansible.builtin.setup:
+        filter:
+          - ansible_os_family
+      register: _facts
+    - name: Display register
+      ansible.builtin.debug:
+        var: _facts
+    - name: Get .zip
+      ansible.windows.win_get_url:
+        url: https://github.com/prometheus/prometheus/releases/download/v3.11.2/prometheus-3.11.2.windows-amd64.zip
+        dest: C:\temp
+        checksum: 4c4065beda55115f262203f4f193f717c40c1bd4b1abcf16ebfb16b3ffdc7c7b
+        checksum_algorithm: sha256
+        force: true
+      when: "ansible_os_family | lower == 'windows'"

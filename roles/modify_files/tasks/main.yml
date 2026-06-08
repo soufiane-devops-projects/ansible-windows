@@ -1,0 +1,15 @@
+---
+# tasks file for roles/modify_files
+- name: Copier les fichiers vers le serveur
+  ansible.windows.win_copy:
+    src: "{{ item }}"
+    dest: "{{ modify_files_base_directory }}\\Runtime"
+  loop: ["appsettings.json", "Configuration.json"]
+
+- name: Modifier des lignes dans des fichiers
+  community.windows.win_lineinfile:
+    path: "{{ item.0.path }}"
+    regexp: "{{ item.1.search }}"
+    line: "{{ item.1.replace }}"
+    backrefs: "{{ item.1.backrefs | default(false) }}"
+  loop: "{{ modify_files_to_modify | subelements('replacements') }}"

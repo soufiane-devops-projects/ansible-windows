@@ -1,0 +1,112 @@
+---
+- name: Construire le nom de base Archive
+  ansible.builtin.set_fact:
+    prepare_archive_name: "{{ prepare_applis_path }}\\{{ prepare_archive_prefix }}_{{ prepare_archive_version }}"
+# Créer l'archive
+- name: "Créer l'archive {{ prepare_archive_name }}"
+  ansible.windows.win_file:
+    path: "{{ prepare_archive_name }}_{{ ansible_date_time.date }}-{{ ansible_date_time.time | replace(':', '') }}"
+    state: directory
+
+- name: Trouver l'archive précédemment créée
+  ansible.windows.win_find:
+    paths:
+      - "{{ prepare_applis_path }}"
+    file_type: directory
+    patterns:
+      - "^{{ prepare_archive_prefix }}_{{ prepare_archive_version }}_\\d{4}-\\d{2}-\\d{2}-\\d{6}$"
+    use_regex: true
+  register: prepare_found_archive
+- name: Display prepare_found_archive
+  ansible.builtin.debug:
+    msg: "{{ prepare_found_archive.files | last | default([]) }}"
+
+- name: "Récupérer la dernière archive portant la version {{ prepare_archive_version }}"
+  ansible.builtin.set_fact:
+    prepare_last_archive: "{{ prepare_found_archive.files | last | default([]) }}"
+- name: Récupérer le path de l'archive
+  ansible.builtin.set_fact:
+    prepare_archive_path: "{{ prepare_last_archive['path'] }}"
+- name: "Copier folders_files_to_archive dans {{ prepare_archive_path }}"
+  ansible.windows.win_copy:
+    src: "{{ prepare_applis_path }}\\{{ user_app }}\\{{ item }}"
+    dest: "{{ prepare_archive_path }}"
+    remote_src: true
+  loop: "{{ folders_files_to_archive }}"
+
+- name: Vérifier l'existence de l'archive .zip
+  ansible.windows.win_stat:
+    path: "{{ prepare_archive_folder }}\\{{ prepare_archive_path | win_basename }}{{ prepare_archive_extension }}"
+  register: prepare_archive_result
+
+- name: "Compression de l'archive {{ prepare_last_archive }}"
+  ansible.windows.win_shell: >
+    Compress-Archive
+    -Path "{{ prepare_archive_path }}\*"
+    -DestinationPath "{{ prepare_archive_folder }}\\{{ prepare_archive_path | win_basename }}{{ prepare_archive_extension }}"
+  register: prepare_compress_archive
+  when: not prepare_archive_result.stat.exists
+  failed_when: prepare_compress_archive.rc != 0
+# - name: Suppression de la dernière archive non zippée
+#   ansible.windows.win_file:
+#     path: "{{ prepare_archive_path }}"
+#     state: absent
+  # Purge
+- name: Trouver tous les fichiers
+  ansible.windows.win_find:
+    paths:
+      - "{{ prepare_applis_path }}\\{{ user_app }}\\{{ item }}"
+    recurse: true
+    file_type: file
+  register: prepare_found_files
+  loop: "{{ folders_to_clean }}"
+
+- name: Supprimer tous les fichiers trouvés
+  ansible.windows.win_file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: >-
+    {{
+      prepare_found_files.results
+      | map(attribute='files')
+      | flatten
+    }}
+  when:
+    - prepare_found_files.results is defined
+    - (
+        prepare_found_files.results
+        | map(attribute='files')
+        | flatten
+        | length
+      ) > 0
+
+- name: Trouver tous les répertoires
+  ansible.windows.win_find:
+    paths:
+      - "{{ prepare_applis_path }}\\{{ user_app }}\\{{ item }}"
+    recurse: true
+    file_type: directory
+  register: prepare_found_dirs
+  loop: "{{ folders_to_clean }}"
+
+- name: Supprimer tous les répertoires trouvés
+  ansible.windows.win_file:
+    path: "{{ item.path }}"
+    state: absent
+  # reverse assure que les sous-répertoires sont toujours supprimés avant leurs->
+  # répertoires parents, sinon le parent reste non-vide et la suppression échoue.
+  loop: >-
+    {{
+      prepare_found_dirs.results
+      | map(attribute='files')
+      | flatten
+      | reverse
+    }}
+  when:
+    - prepare_found_dirs.results is defined
+    - (
+        prepare_found_dirs.results
+        | map(attribute='files')
+        | flatten
+        | length
+      ) > 0

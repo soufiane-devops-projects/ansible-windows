@@ -1,0 +1,8 @@
+---
+- name: Manage application pools
+  microsoft.iis.web_app_pool:
+    name: "{{ item }}"
+    state: "{{ iis_control_state }}"
+  loop: "{{ iis_control_app_pools }}"
+  register: iis_control_app_pools_result
+  when: iis_control_app_pools | length > 0

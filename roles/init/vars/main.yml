@@ -1,0 +1,16 @@
+---
+# vars file for roles/init
+init_directories:
+  - C:\Applis
+  - "C:\\Applis\\{{ user_app }}"
+  - "C:\\Applis\\ARCHIVES"
+
+init_subdirectories:
+  - BaseConf
+  - Conf
+  - Script
+  - Runtime
+
+init_files:
+  - configuration.json
+  - Environment.ps1

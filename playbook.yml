@@ -1,0 +1,28 @@
+---
+- name: Deploy on Windows server
+  hosts: windows
+  # become: true
+  # become_method: ansible.builtin.runas
+  # become_user: "{{ user_app }}"
+  # vars:
+  #   ansible_become_password: "{{ user_pass }}"
+  gather_facts: true
+  roles:
+    # - create_user
+    # - init
+    # - prepare
+    - role: iis_control
+      vars:
+        iis_control_state: started
+    # - deploy
+    # - modify_files
+    # - deploy_dotnet
+  # tasks:
+  #   - name: Include iis_control
+  #     ansible.builtin.include_role:
+  #       name: iis_control
+  #     vars:
+  #       # iis_control_app_pools:
+  #       #   - ana.ca-lf.gca
+  #       #   - AnA_Maintenance
+  #       iis_control_state: stopped

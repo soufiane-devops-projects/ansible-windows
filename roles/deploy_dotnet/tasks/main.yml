@@ -1,0 +1,51 @@
+---
+# - name: Install .NET Hosting Bundle via Chocolatey
+#   chocolatey.chocolatey.win_chocolatey:
+#     name: dotnet-8.0-aspnetruntime
+#     state: present
+- name: Stop Default Site
+  microsoft.iis.website:
+    name: "Default Web Site"
+    state: stopped
+
+- name: Copy artifact
+  ansible.windows.win_copy:
+    src: "{{ deploy_dotnet_zip_name }}"
+    dest: "{{ deploy_dotnet_temp_destination }}"
+
+- name: Unzip application
+  community.windows.win_unzip:
+    src: "{{ deploy_dotnet_temp_destination }}"
+    dest: "{{ deploy_dotnet_app_path }}"
+    # creates: "{{ deploy_dotnet_app_path }}"
+
+- name: Create App Pool
+  microsoft.iis.web_app_pool:
+    name: "{{ deploy_dotnet_app_pool_name }}"
+    state: started
+    attributes:
+      managedRuntimeVersion: ""
+- name: Create IIS Site
+  microsoft.iis.website:
+    name: "{{ deploy_dotnet_website_name }}"
+    state: started
+    physical_path: "{{ deploy_dotnet_app_path }}"
+    application_pool: "{{ deploy_dotnet_app_pool_name }}"
+    bindings:
+      set:
+        - ip: "*"
+          port: "{{ deploy_dotnet_app_port }}"
+          hostname: ""
+- name: Ensure IIS running
+  ansible.windows.win_service:
+    name: W3SVC
+    state: started
+- name: Ensure that site is working
+  ansible.windows.win_uri:
+    url: "{{ 'http://localhost:' ~ deploy_dotnet_app_port }}"
+    url_method: GET
+    url_timeout: 20
+  register: deploy_dotnet_url_check
+- name: Display deploy_dotnet_url_check
+  ansible.builtin.debug:
+    msg: "{{ deploy_dotnet_url_check }}"

@@ -1,0 +1,7 @@
+{
+    "DatabaseSQL": "mydatabase",
+    "DatabaseServer": "myserver.database.windows.net",
+    "DatabaseUser": "myuser",
+    "ApiServer": "http://myapi.azurewebsites.net",
+    "port": "80"
+}

@@ -1,0 +1,95 @@
+---
+- name: Deploy Web on Windows server
+  hosts: windows
+  gather_facts: true
+  # become: true
+  # become_method: runas
+  # become_user: other_user
+  tasks:
+    - name: Create Directories
+      ansible.windows.win_file:
+        path: "{{ item }}"
+        state: directory
+      loop: "{{ directories | default([]) }}"
+    - name: Copy .zip from local host to remote host
+      ansible.windows.win_copy:
+        src: app.zip
+        dest: C:\temp\app.zip
+    - name: Unzip application
+      community.windows.win_unzip:
+        src: C:\temp\app.zip
+        dest: C:\deploy\app
+        creates: C:\deploy\app
+    - name: Stop IIS
+      ansible.windows.win_service:
+        name: W3SVC
+        state: stopped
+    # - name: Stop an application pool
+    #   microsoft.iis.web_app_pool:
+    #     name: MyAppPool
+    #     state: stopped
+    - name: Deploy to IIS folder
+      ansible.windows.win_copy:
+        src: C:\deploy\app\
+        dest: C:\inetpub\myapp\
+        remote_src: true
+    - name: Create App Pool
+      microsoft.iis.web_app_pool:
+        name: MyAppPool
+        state: stopped
+    # - name: Create IIS Site with hostname
+    #   microsoft.iis.website:
+    #     name: MySite
+    #     state: started
+    #     physical_path: C:\inetpub\myapp
+    #     application_pool: MyAppPool
+    #     bindings:
+    #       set:
+    #         - ip: "*"
+    #           port: 8080
+    #           hostname: localhost
+    # - name: Remove old binding
+    #   microsoft.iis.website:
+    #     name: MySite
+    #     bindings:
+    #       remove:
+    #         - ip: "*"
+    #           port: 8080
+    #           hostname: localhost
+    # - name: Add new binding
+    #   microsoft.iis.website:
+    #     name: MySite
+    #     bindings:
+    #       add:
+    #         - ip: "*"
+    #           port: 9090
+    #           hostname: localhost
+    - name: Create IIS Site (IMPORTANT FIX)
+      microsoft.iis.website:
+        name: MySite
+        state: started
+        physical_path: C:\inetpub\myapp
+        application_pool: MyAppPool
+        bindings:
+          set:
+            - ip: "*"
+              port: 80
+              hostname: ""
+    - name: Start iis pool
+      microsoft.iis.web_app_pool:
+        name: MyAppPool
+        state: started
+    - name: Start IIS
+      ansible.windows.win_service:
+        name: W3SVC
+        state: started
+    - name: Return information about an existing website
+      microsoft.iis.website_info:
+        name: 'MySite'
+      register: stored_info
+    - name: Debug MySite
+      ansible.builtin.debug:
+        msg: "{{ stored_info }}"
+    - name: Check URL
+      ansible.windows.win_uri:
+        url: http://localhost

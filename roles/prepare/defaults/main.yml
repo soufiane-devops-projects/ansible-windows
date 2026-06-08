@@ -1,0 +1,15 @@
+---
+# defaults file for roles/prepare
+prepare_archive_prefix: Archive_MEP
+prepare_archive_version: HV26S17
+prepare_applis_path: C:\Applis
+folders_files_to_archive:
+  - BaseConf
+  - Conf
+  - Script
+  - Runtime
+  - configuration.json
+  - Environment.ps1
+prepare_archive_extension: .zip
+prepare_archive_folder: "{{ prepare_applis_path }}\\ARCHIVES"
+folders_to_clean: "{{ folders_files_to_archive[:3] }}"

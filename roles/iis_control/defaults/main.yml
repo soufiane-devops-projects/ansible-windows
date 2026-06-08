@@ -1,0 +1,6 @@
+---
+# defaults file for roles/iis_control
+iis_control_service_name: W3SVC
+iis_control_app_pool_name: DefaultAppPool
+iis_control_state: stopped # Options: started, stopped, restarted
+iis_control_app_pools: ["DefaultAppPool"]
